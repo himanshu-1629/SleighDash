@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Volume2 } from 'lucide-react';
+import { Volume2, VolumeX } from 'lucide-react';
 import { playError, playVineBoom, startIntroMusic, stopIntroMusic } from '../utils/soundFX';
 
 const INTRO_SLIDES = [
@@ -120,24 +120,29 @@ function IntroSantaFlyby() {
 export default function IntroSequence({ onComplete }) {
   const [cycleId, setCycleId] = useState(0);
   const [slideIdx, setSlideIdx] = useState(0);
-  const [elapsedSec, setElapsedSec] = useState(0);
   const [escClicks, setEscClicks] = useState(0);
   const [escToast, setEscToast] = useState(null);
-  const [musicActive, setMusicActive] = useState(false);
+  const [introMuted, setIntroMuted] = useState(false);
 
   const onCompleteRef = useRef(onComplete);
+  const introMutedRef = useRef(introMuted);
   useEffect(() => {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
+  useEffect(() => {
+    introMutedRef.current = introMuted;
+  }, [introMuted]);
 
   const tryStartMusic = useCallback(() => {
-    const running = startIntroMusic();
-    if (running) setMusicActive(true);
+    if (introMutedRef.current) return;
+    startIntroMusic();
   }, []);
 
   useEffect(() => {
     tryStartMusic();
-    const wakeMusic = () => tryStartMusic();
+    const wakeMusic = () => {
+      if (!introMutedRef.current) tryStartMusic();
+    };
     window.addEventListener('pointerdown', wakeMusic, { once: true });
     window.addEventListener('keydown', wakeMusic, { once: true });
     return () => {
@@ -147,10 +152,21 @@ export default function IntroSequence({ onComplete }) {
     };
   }, [tryStartMusic]);
 
+  const toggleIntroAudio = useCallback(() => {
+    setIntroMuted((prev) => {
+      const next = !prev;
+      if (next) {
+        stopIntroMusic();
+      } else {
+        startIntroMusic();
+      }
+      return next;
+    });
+  }, []);
+
   // 25-second intro timeline
   useEffect(() => {
     setSlideIdx(0);
-    setElapsedSec(0);
 
     const timers = INTRO_SLIDES.slice(1).map((slide, idx) =>
       setTimeout(() => setSlideIdx(idx + 1), slide.startMs)
@@ -160,14 +176,9 @@ export default function IntroSequence({ onComplete }) {
       onCompleteRef.current?.();
     }, 25000);
 
-    const secInterval = setInterval(() => {
-      setElapsedSec((s) => Math.min(25, s + 1));
-    }, 1000);
-
     return () => {
       timers.forEach(clearTimeout);
       clearTimeout(endTimer);
-      clearInterval(secInterval);
     };
   }, [cycleId]);
 
@@ -199,7 +210,6 @@ export default function IntroSequence({ onComplete }) {
   }, [handleDummyEsc]);
 
   const activeSlide = INTRO_SLIDES[slideIdx];
-  const progressPct = Math.min(100, Math.round((elapsedSec / 25) * 100));
 
   return (
     <div className="fixed inset-0 z-[80] flex flex-col items-center justify-center overflow-hidden bg-black px-6 text-center text-white select-none">
@@ -233,16 +243,27 @@ export default function IntroSequence({ onComplete }) {
           ESC / Skip ({escClicks}/5)
         </button>
 
-        {!musicActive && (
-          <button
-            type="button"
-            onClick={tryStartMusic}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-3 py-1 text-[11px] font-bold text-amber-200"
-          >
-            <Volume2 className="h-3 w-3" />
-            <span>Tap for Intro Music</span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={toggleIntroAudio}
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold transition ${
+            introMuted
+              ? 'border-white/20 bg-white/10 text-zinc-300 hover:bg-white/15'
+              : 'border-amber-400/50 bg-amber-400/15 text-amber-200 hover:bg-amber-400/25'
+          }`}
+        >
+          {introMuted ? (
+            <>
+              <VolumeX className="h-3.5 w-3.5" />
+              <span>Audio Off (Turn On)</span>
+            </>
+          ) : (
+            <>
+              <Volume2 className="h-3.5 w-3.5" />
+              <span>Mute Audio</span>
+            </>
+          )}
+        </button>
       </div>
 
       {/* Warning Toast for Dummy ESC */}
@@ -314,18 +335,6 @@ export default function IntroSequence({ onComplete }) {
         </AnimatePresence>
       </div>
 
-      {/* Subtle Bottom Progress & Timer */}
-      <div className="fixed inset-x-0 bottom-6 mx-auto flex max-w-md flex-col items-center gap-2 px-6">
-        <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
-          <div
-            className="h-full bg-gradient-to-r from-[#E23744] via-amber-400 to-[#176B45] transition-all duration-1000"
-            style={{ width: `${progressPct}%` }}
-          />
-        </div>
-        <span className="font-mono text-[10px] tracking-widest text-zinc-500">
-          00:{String(elapsedSec).padStart(2, '0')} / 00:25
-        </span>
-      </div>
     </div>
   );
 }
