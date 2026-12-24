@@ -121,23 +121,72 @@ export function generateLocalBingleReply(userText, state) {
 }
 
 export function getDynamicCallLine(callCount) {
-  return pickFresh([
+  const pool = [
     "bro I'm literally driving, what do you want 😭",
     `you called ${callCount} times?? stop blowing up my scooter phone.`,
     'declined. I don’t take calls from people who tip ₹0.',
     'hello?? sorry I’m going through a tunnel of iced matcha.',
     'stop calling or I’m throwing your gift into a snowbank.',
-  ]);
+    'new phone, who dis? definitely not your delivery driver.',
+    'I let it ring just to watch my battery drop faster than your patience.',
+    'your call has been transferred to Santa’s voicemail (which is full).',
+    `call #${callCount}? bro even my ex wasn't this clingy 💀`,
+    'sorry can’t talk, both hands are busy eating cookies.',
+    'ringtone goes hard ngl, keeping you on hold just to vibe to it.',
+    'if you call one more time I’m marking your house as "emotionally unreachable".',
+    'declined by North Pole DND Policy (Section 0: leave me alone).',
+    'bro thinks calling makes a reindeer scooter go faster 😭',
+    'I picked up, sighed loudly, and hung up. did you hear that?',
+    'blocking your number until Christmas 2027.',
+    `call attempt #${callCount}: still not coming any faster buddy.`,
+    'sorry my bluetooth connected to a passing polar bear.',
+    'customer call quota exceeded. pay ₹99 to unlock audio privileges.',
+    'I’m literally 2 houses away... wait no, wrong street again.',
+    'shhh I’m hiding from Santa right now, stop making my pocket vibrate.',
+    'every missed call adds +2 minutes of matcha meditation.',
+    'forwarded your call directly to Grinch_69.',
+    'cannot hear you over the sound of me ignoring you.',
+    'hello, you’ve reached Bingle’s Rejection Hotline. press 1 to cry.',
+    `bro really hit Call ${callCount} times expecting CEO behavior 👑`,
+  ];
+
+  const unused = pool.filter((line) => !usedReplySet.has(line));
+  if (unused.length > 0) {
+    const choice = unused[Math.floor(Math.random() * unused.length)];
+    usedReplySet.add(choice);
+    return choice;
+  }
+
+  // After all 26 unique lines are exhausted, generate guaranteed-fresh dynamic responses
+  const dynamicTail = [
+    `call #${callCount} declined at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} 💀`,
+    `attempt #${callCount}: still busy taking the scenic route past Elf Parking.`,
+    `bro hit redial for the ${callCount}th time and got the same silence 😭`,
+    `call log #${callCount}: Bingle put his phone inside the glovebox.`,
+  ];
+  return dynamicTail[callCount % dynamicTail.length];
 }
 
 export function getDynamicReminderLine(reminderCount) {
-  return pickFresh([
+  const pool = [
     'Thanks for reminding me. I was going too fast.',
     `Reminder #${reminderCount} received. Slowing down out of pure spite.`,
     'oh we sending reminders now? +4 mins just for the attitude.',
     'bro really nudged me like I’m a microwave.',
     'noted. taking the scenic route past Elf Parking now.',
-  ]);
+    'reminder ignored respectfully 💅',
+    'just turned the scooter around because you poked me again.',
+    'your urgency has been converted into a 4-minute snack break.',
+    `reminder #${reminderCount}: now stopping for extra whipped cream.`,
+    'nudge me again and I’m giving your parcel to a snowman.',
+  ];
+  const unused = pool.filter((line) => !usedReplySet.has(line));
+  if (unused.length > 0) {
+    const choice = unused[Math.floor(Math.random() * unused.length)];
+    usedReplySet.add(choice);
+    return choice;
+  }
+  return `Reminder #${reminderCount} logged — adding another +4 mins just for fun.`;
 }
 
 export async function getBingleReply(userText, state) {

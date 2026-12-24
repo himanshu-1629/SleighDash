@@ -71,7 +71,14 @@ export default function DeliveryHub() {
       playError();
       dispatch({ type: 'SET_CALL_STATUS', status: 'rejected' });
       updateOrderStatus('Driver is busy');
-      showToast('Bingle rejected your call.', 'danger');
+      const rejectToasts = [
+        'Bingle rejected your call.',
+        'Call declined — Bingle is busy ignoring you.',
+        'Sent straight to North Pole voicemail.',
+        'Bingle put you on mute and kept sipping matcha.',
+        'Call forwarded to Grinch_69.',
+      ];
+      showToast(rejectToasts[(state.callCount || 0) % rejectToasts.length], 'danger');
       sendBingleMessage(getDynamicCallLine(state.callCount + 1), 400);
     }, 1200);
   };

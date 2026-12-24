@@ -4,6 +4,7 @@ import { Bell, Compass, Flag, Phone, PhoneOff, Star } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import DriverMap from '../components/DriverMap';
 import { playDing, playError, playRingtone, stopRingtone } from '../utils/soundFX';
+import { getDynamicCallLine, getDynamicReminderLine } from '../utils/bingleBrain';
 
 export default function DriverStage() {
   const {
@@ -46,11 +47,7 @@ export default function DriverStage() {
       updateOrderStatus('Driver is busy');
       showToast('Bingle rejected your call.', 'danger');
 
-      if (state.callCount >= 2) {
-        sendBingleMessage(`you called me ${state.callCount + 1} times?? blocking ur number.`, 450);
-      } else {
-        sendBingleMessage("bro I'm literally driving, what do you want 😭", 450);
-      }
+      sendBingleMessage(getDynamicCallLine(state.callCount + 1), 450);
     }, 1200);
   };
 
@@ -62,7 +59,7 @@ export default function DriverStage() {
     dispatch({ type: 'SET_PROGRESS', progress: Math.max(40, state.deliveryProgress - 12) });
     moveDriver(42, 76, 'parking', 'Stopped at Elf Parking', 'Elf Parking');
     showToast('ETA increased by 4 mins.', 'warning');
-    sendBingleMessage('Thanks for reminding me. I was going too fast.', 500);
+    sendBingleMessage(getDynamicReminderLine(state.reminderCount + 1), 500);
   };
 
   const handleReportDriver = () => {

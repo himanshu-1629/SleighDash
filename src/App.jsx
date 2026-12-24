@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { GameProvider, useGame } from './context/GameContext';
 import MobileTrollGate from './components/MobileTrollGate';
 import IntroSequence from './components/IntroSequence';
@@ -24,6 +24,16 @@ function SleighDashApp() {
   const [showFinalReveal, setShowFinalReveal] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
   const handleIntroComplete = useCallback(() => setShowIntro(false), []);
+
+  // Periodic keep-alive ping so active tabs & serverless health endpoint stay warm
+  useEffect(() => {
+    const pingServer = () => {
+      fetch(`/api/ping?t=${Date.now()}`, { method: 'GET', cache: 'no-store', keepalive: true }).catch(() => {});
+    };
+    pingServer();
+    const timer = setInterval(pingServer, 4 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const DASHBOARD_TABS = [
     { id: 'STORE', label: '← Store' },
