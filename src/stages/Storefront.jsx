@@ -387,26 +387,20 @@ export default function Storefront() {
           })}
         </section>
 
-        {/* Subtle "Your Christmas story awaits..." Teaser */}
-        <section className="mt-12 rounded-2xl border border-amber-300/60 bg-white/85 p-6 text-center shadow-xs backdrop-blur-xs">
-          <p className="inline-flex items-center gap-1.5 text-xs font-black tracking-widest text-[#176B45] uppercase">
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-            Your Christmas story awaits...
-          </p>
-          <h3 className="mt-1 text-base font-extrabold text-neutral-900">
-            Think this is just a shopping website?
-          </h3>
-          <p className="mt-1 text-xs text-neutral-500">
-            There&apos;s a lot more happening at the North Pole.
-          </p>
-          <button
-            type="button"
-            onClick={() => setActiveTab('DELIVERY')}
-            className="mt-3 cursor-pointer rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-bold text-amber-950 transition hover:bg-amber-100"
-          >
-            Discover what&apos;s next →
-          </button>
-        </section>
+        {/* Ultra-compact North Pole Teaser */}
+        <div className="mt-6 flex justify-center">
+          <div className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-amber-300/60 bg-white/85 px-4 py-1.5 text-[11px] shadow-xs backdrop-blur-xs">
+            <Sparkles className="h-3 w-3 text-amber-500" />
+            <span className="font-bold text-neutral-700">More happening at the North Pole</span>
+            <button
+              type="button"
+              onClick={() => setActiveTab('DELIVERY')}
+              className="cursor-pointer rounded-full bg-amber-100 px-2.5 py-0.5 font-extrabold text-amber-950 transition hover:bg-amber-200"
+            >
+              Peek →
+            </button>
+          </div>
+        </div>
       </main>
 
       {/* Translucent Glass Bottom Bar when cart has items */}
