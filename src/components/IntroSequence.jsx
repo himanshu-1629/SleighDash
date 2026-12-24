@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Volume2, VolumeX } from 'lucide-react';
-import { playError, playVineBoom, startIntroMusic, stopIntroMusic } from '../utils/soundFX';
+import { isIntroAudioRunning, playError, playVineBoom, startIntroMusic, stopIntroMusic } from '../utils/soundFX';
 
 const INTRO_SLIDES = [
   {
@@ -123,6 +123,7 @@ export default function IntroSequence({ onComplete }) {
   const [escClicks, setEscClicks] = useState(0);
   const [escToast, setEscToast] = useState(null);
   const [introMuted, setIntroMuted] = useState(false);
+  const [audioRunning, setAudioRunning] = useState(false);
 
   const onCompleteRef = useRef(onComplete);
   const introMutedRef = useRef(introMuted);
@@ -135,19 +136,23 @@ export default function IntroSequence({ onComplete }) {
 
   const tryStartMusic = useCallback(() => {
     if (introMutedRef.current) return;
-    startIntroMusic();
+    if (isIntroAudioRunning()) {
+      setAudioRunning(true);
+      return;
+    }
+    const running = startIntroMusic((active) => setAudioRunning(active));
+    if (running) setAudioRunning(true);
   }, []);
 
   useEffect(() => {
     tryStartMusic();
+    const wakeEvents = ['pointerdown', 'pointerup', 'click', 'touchstart', 'keydown'];
     const wakeMusic = () => {
       if (!introMutedRef.current) tryStartMusic();
     };
-    window.addEventListener('pointerdown', wakeMusic, { once: true });
-    window.addEventListener('keydown', wakeMusic, { once: true });
+    wakeEvents.forEach((evt) => window.addEventListener(evt, wakeMusic, { passive: true }));
     return () => {
-      window.removeEventListener('pointerdown', wakeMusic);
-      window.removeEventListener('keydown', wakeMusic);
+      wakeEvents.forEach((evt) => window.removeEventListener(evt, wakeMusic));
       stopIntroMusic();
     };
   }, [tryStartMusic]);
@@ -157,8 +162,9 @@ export default function IntroSequence({ onComplete }) {
       const next = !prev;
       if (next) {
         stopIntroMusic();
+        setAudioRunning(false);
       } else {
-        startIntroMusic();
+        startIntroMusic((active) => setAudioRunning(active));
       }
       return next;
     });
@@ -335,6 +341,16 @@ export default function IntroSequence({ onComplete }) {
         </AnimatePresence>
       </div>
 
+      {/* Non-blocking browser autoplay unlock hint (auto-hides once sound runs) */}
+      {!introMuted && !audioRunning && (
+        <button
+          type="button"
+          onClick={tryStartMusic}
+          className="fixed bottom-6 left-1/2 z-20 -translate-x-1/2 cursor-pointer animate-pulse rounded-full border border-amber-400/40 bg-amber-500/15 px-4 py-1.5 text-xs font-semibold text-amber-200 backdrop-blur-md transition hover:bg-amber-500/25"
+        >
+          🔊 Click anywhere to unpause browser audio
+        </button>
+      )}
     </div>
   );
 }

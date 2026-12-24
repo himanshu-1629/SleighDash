@@ -287,20 +287,41 @@ export function stopIntroMusic() {
   }
 }
 
-export function startIntroMusic() {
+export function isIntroAudioRunning() {
+  return Boolean(audioCtx && audioCtx.state === 'running' && !muted);
+}
+
+export function startIntroMusic(onStateChange) {
   stopIntroMusic();
-  if (muted) return false;
+  if (muted) {
+    onStateChange?.(false);
+    return false;
+  }
   const ctx = getContext();
-  if (!ctx) return false;
+  if (!ctx) {
+    onStateChange?.(false);
+    return false;
+  }
 
   let step = 0;
   const playStep = () => {
     if (muted) {
       stopIntroMusic();
+      onStateChange?.(false);
       return;
     }
     const c = getContext();
-    if (!c || c.state !== 'running') return;
+    if (!c) return;
+    if (c.state !== 'running') {
+      c.resume()
+        .then(() => {
+          if (c.state === 'running') onStateChange?.(true);
+        })
+        .catch(() => {});
+      return;
+    }
+    onStateChange?.(true);
+
     const freq = INTRO_NOTES[step % INTRO_NOTES.length];
     step += 1;
     if (!freq) return;
@@ -308,22 +329,51 @@ export function startIntroMusic() {
     try {
       const now = c.currentTime;
       const osc = c.createOscillator();
+      const overtone = c.createOscillator();
       const gain = c.createGain();
-      osc.type = 'sine';
+      const overtoneGain = c.createGain();
+
+      osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.075, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + 0.018);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+      overtone.type = 'sine';
+      overtone.frequency.setValueAtTime(freq * 2, now);
+      overtoneGain.gain.setValueAtTime(0.001, now);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.035, now + 0.015);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
       osc.connect(gain);
       gain.connect(c.destination);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(c.destination);
+
       osc.start(now);
       osc.stop(now + 0.36);
+      overtone.start(now);
+      overtone.stop(now + 0.24);
     } catch {
       // Ignore
     }
   };
 
-  playStep();
+  if (ctx.state === 'suspended') {
+    ctx
+      .resume()
+      .then(() => {
+        if (ctx.state === 'running' && !muted) {
+          onStateChange?.(true);
+          playStep();
+        }
+      })
+      .catch(() => {});
+  } else if (ctx.state === 'running') {
+    onStateChange?.(true);
+    playStep();
+  }
+
   introMusicTimer = setInterval(playStep, 340);
   return ctx.state === 'running';
 }
