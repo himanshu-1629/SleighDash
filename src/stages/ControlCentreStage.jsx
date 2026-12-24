@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ChevronDown, ChevronUp, Shield, Settings, Tag, Wallet } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { playDing, playError } from '../utils/soundFX';
+import { getBingleReaction } from '../utils/bingleBrain';
 
 const PREFERENCES = [
   { id: 'Leave at door', reaction: 'ok I will throw it into your neighbor’s bushes.' },
@@ -49,11 +50,11 @@ export default function ControlCentreStage() {
     if (amount === 0) {
       playError();
       increaseETA(3);
-      sendBingleMessage('₹0 tip?? yeah your order is going in the trunk.', 450);
+      sendBingleMessage(getBingleReaction('tipZero'), 450);
     } else {
       playDing();
       increaseETA(1);
-      sendBingleMessage(`thanks for the ₹${amount} tip! still delaying by 1 min though 💀`, 450);
+      sendBingleMessage(getBingleReaction('tipPaid', { amount }), 450);
     }
   };
 
@@ -269,7 +270,7 @@ export default function ControlCentreStage() {
                 recordRageClick(1);
                 dispatch({ type: 'SET_TERMS_ACCEPTED', accepted: false });
                 increaseETA(5);
-                sendBingleMessage('you rejected the Terms?? +5 mins delay for legal paperwork.', 450);
+                sendBingleMessage(getBingleReaction('termsReject'), 450);
               }}
               className="mt-1 cursor-pointer rounded-lg border border-[#E23744]/40 bg-white px-3 py-1.5 text-[11px] font-bold text-[#E23744] hover:bg-[#E23744] hover:text-white"
             >

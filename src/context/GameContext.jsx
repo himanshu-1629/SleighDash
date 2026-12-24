@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useReducer, useRef } from 'react';
 import { PRODUCTS } from '../data/products';
 import { PRODUCT_BEHAVIOURS } from '../data/productBehaviours';
-import { resetBingleBrain } from '../utils/bingleBrain';
+import { getBingleReaction, resetBingleBrain } from '../utils/bingleBrain';
 import { playDing, playError, setSoundMuted, stopRingtone } from '../utils/soundFX';
 
 const COMPLETED_STORAGE_KEY = 'sleighdash_completed';
@@ -999,7 +999,7 @@ export function GameProvider({ children }) {
         });
         logStoreEvent('STOCK_RESERVED', product.id, 'Reserve attempted (+10s)');
         showToast('OH? YOU WANT IT BEFORE EVERYONE ELSE? (+10s)', 'warning');
-        sendBingleMessage('OH? YOU WANT IT BEFORE EVERYONE ELSE?', 400);
+        sendBingleMessage(getBingleReaction('stockReserve'), 400);
       } else if (clicks === 2) {
         playError();
         dispatch({
@@ -1008,7 +1008,7 @@ export function GameProvider({ children }) {
           patch: { seconds: info.seconds + 10, reserveClicks: clicks },
         });
         showToast('Stop touching the stock counter. (+10s)', 'danger');
-        sendBingleMessage('Stop touching the stock counter.', 400);
+        sendBingleMessage(getBingleReaction('stockTouch'), 400);
       } else {
         // Fairness rule: on 3rd click, grant immediate refill!
         playDing();
@@ -1047,7 +1047,7 @@ export function GameProvider({ children }) {
       if (count > 2) {
         playError();
         showToast(`Queue moved backwards! You are now #47 in the refill queue.`, 'danger');
-        sendBingleMessage('Bro, I am literally standing in the warehouse.', 400);
+        sendBingleMessage(getBingleReaction('warehouseRefill'), 400);
       } else {
         playDing();
         showToast('Refill request sent to warehouse.', 'info');
@@ -1418,7 +1418,7 @@ export function GameProvider({ children }) {
       });
       logStoreEvent('CART_COMPLAINT', null, `Complained about ${itemName}`);
       showToast(`${reply} (Min order threshold frozen!)`, 'warning');
-      sendBingleMessage('That sounds like a serious issue. Anyway, delicious.', 450);
+      sendBingleMessage(getBingleReaction('complain', { name: itemName }), 450);
     },
     [logStoreEvent, recordRageClick, sendBingleMessage, showToast]
   );

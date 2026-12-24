@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { MessageSquare, RefreshCcw, Send, ShieldAlert } from 'lucide-react';
 import { useGame } from '../context/GameContext';
-import { getBingleReply } from '../utils/bingleBrain';
+import { getBingleReaction, getBingleReply } from '../utils/bingleBrain';
 import { playDing, playError } from '../utils/soundFX';
 
 const SUGGESTED_CHATS = [
@@ -72,12 +72,7 @@ export default function ChatSupportStage() {
       setComplimentIdx((i) => i + 1);
       addUserChatMessage(fullSentence);
 
-      const smugReplies = [
-        'aww thank you!! screenshot taken 📸',
-        'finally someone appreciates my comedy and work ethic 😌',
-        'facts. adding that to my CEO bio.',
-      ];
-      sendBingleMessage(smugReplies[complimentIdx % smugReplies.length], 900);
+      sendBingleMessage(getBingleReaction('chatSmug'), 900);
       return;
     }
 
@@ -94,8 +89,7 @@ export default function ChatSupportStage() {
       if (nextCustomCount === 1) {
         sendBingleMessage('k', Math.max(2600, typingWaitMs));
       } else {
-        const scold = CUSTOM_TYPING_SCOLDS[(nextCustomCount - 2) % CUSTOM_TYPING_SCOLDS.length];
-        sendBingleMessage(scold, typingWaitMs);
+        sendBingleMessage(getBingleReaction('chatScold'), typingWaitMs);
       }
       return;
     }
@@ -107,13 +101,15 @@ export default function ChatSupportStage() {
   const handleRefundPortal = () => {
     recordRageClick(1);
     playError();
-    setRefundStatus('Refund Approved! ...Wait, approved by whom? Not Bingle.');
+    const roast = getBingleReaction('refundReject');
+    setRefundStatus(roast);
     unlockAchievement(
       'failed_refund',
       'Failed Refund Department',
       'Attempted to get a refund from SleighDash.'
     );
     showToast('Bingle has rejected your refund.', 'danger');
+    sendBingleMessage(roast, 400);
   };
 
   return (
@@ -259,7 +255,7 @@ export default function ChatSupportStage() {
           </p>
           <button
             type="button"
-            onClick={() => handleChatSend('I want to report Bingle.')}
+            onClick={() => handleChatSend('I want to report Bingle.', true)}
             className="mt-3 w-full cursor-pointer rounded-xl border border-[#E23744]/40 bg-white py-2 text-xs font-bold text-[#E23744] hover:bg-[#E23744] hover:text-white"
           >
             File Official Complaint

@@ -18,6 +18,7 @@ import { useGame } from '../context/GameContext';
 import { PRODUCTS } from '../data/products';
 import SavingsCalculator from './SavingsCalculator';
 import { playDing, playError } from '../utils/soundFX';
+import { getBingleReaction } from '../utils/bingleBrain';
 
 const SURPRISE_FEES = [
   { id: 'packaging', label: 'Packaging Fee', amount: 49 },
@@ -108,7 +109,7 @@ export default function CartDrawer({ isOpen, onClose }) {
         qty: 1,
       });
       showToast('Bro, sharing is caring. Quantity reset to 1.', 'warning');
-      sendBingleMessage('Bro, sharing is caring.', 400);
+      sendBingleMessage(getBingleReaction('cartLimit', { name: item.name, qty: nextQty }), 400);
       return;
     }
 
@@ -128,8 +129,9 @@ export default function CartDrawer({ isOpen, onClose }) {
       type: 'ADD_EXTRA_FEE',
       fee: { id: 'emotional_damage', label: 'Emotional Damage Fee', amount: 29, challenged: false },
     });
+    const roast = getBingleReaction('feeChallenge', { label: 'Emotional Damage Fee', amount: 29 });
     showToast("Fine. I'll charge you for the emotional damage. (+₹29)", 'warning');
-    sendBingleMessage("Fine. I'll charge you for the emotional damage.", 400);
+    sendBingleMessage(roast, 400);
   };
 
   const handleApplyFakeDiscount = (e) => {
@@ -144,7 +146,7 @@ export default function CartDrawer({ isOpen, onClose }) {
       dispatch({ type: 'CHANGE_BINGLE_MOOD', mood: 'Greedy' });
       discoverSecret('fake_discount_90', '90% Discount Delivery Fee Scam');
       showToast('90% Discount applied! (Delivery fee adjusted accordingly)', 'warning');
-      sendBingleMessage('enjoy your 90% off bro, delivery just got 90% more expensive 💀', 400);
+      sendBingleMessage(getBingleReaction('promo'), 400);
     } else if (code === 'MATCHA420' || code === 'CEO') {
       playDing();
       dispatch({ type: 'APPLY_COUPON', code });
@@ -192,7 +194,7 @@ export default function CartDrawer({ isOpen, onClose }) {
       const needed = state.minOrderThreshold - subtotal;
       failAndRefreshCart(
         `❌ Minimum threshold (₹${state.minOrderThreshold}) not fulfilled! Needed ₹${needed} more. Refreshing cart... (Retry ${state.checkoutRetryCount + 1}/5)`,
-        'minimum threshold not fulfilled bro 💀 wiping your cart so you can think about your life choices'
+        getBingleReaction('checkoutThresholdFail', { needed })
       );
       return;
     }
@@ -203,7 +205,7 @@ export default function CartDrawer({ isOpen, onClose }) {
     if (!mercyBypass && (uniqueCount < 3 || hasSpammedSingleItem)) {
       failAndRefreshCart(
         `❌ Stop spamming the same item! Explore at least 3 different items bro! Refreshing cart... (Retry ${state.checkoutRetryCount + 1}/5)`,
-        'bro really spammed 1 item to cheat the threshold 💀 explore more items!'
+        getBingleReaction('checkoutSpamFail')
       );
       return;
     }
@@ -214,7 +216,7 @@ export default function CartDrawer({ isOpen, onClose }) {
     if (!mercyBypass && !hasBottomItem) {
       failAndRefreshCart(
         `⬇️ Explore down too! Add at least 1 of the last 3 items from the bottom of the store! Refreshing cart... (Retry ${state.checkoutRetryCount + 1}/5)`,
-        'scroll down lazy!! pick at least 1 item from the bottom of the page 😭'
+        getBingleReaction('checkoutScrollFail')
       );
       return;
     }
@@ -232,7 +234,7 @@ export default function CartDrawer({ isOpen, onClose }) {
       dispatch({ type: 'SET_THRESHOLD', threshold: nextMin, incrementEscalation: true });
       setCheckoutGateMsg(reason);
       showToast(`New minimum: ₹${nextMin}!`, 'warning');
-      sendBingleMessage(`Wait. We forgot the Christmas handling requirement. New minimum: ₹${nextMin}.`, 450);
+      sendBingleMessage(getBingleReaction('checkoutEscalation', { nextMin }), 450);
       return;
     }
 
@@ -444,7 +446,7 @@ export default function CartDrawer({ isOpen, onClose }) {
                               sabotageNote: 'Bingle reluctantly baked a replacement.',
                             });
                             showToast('Replacement cake granted!', 'info');
-                            sendBingleMessage('fine, here is a fresh cake. stop crying.', 400);
+                            sendBingleMessage(getBingleReaction('cakeReplace'), 400);
                           }}
                           className="cursor-pointer rounded-lg bg-[#176B45]/10 px-2 py-1 text-[10px] font-bold text-[#176B45]"
                         >

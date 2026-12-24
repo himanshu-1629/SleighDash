@@ -4,6 +4,7 @@ import { Settings, Volume2, VolumeX } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { FakeClosePopup, FakeSantaCaptcha } from '../components/RagePlaygroundWidgets';
 import { playDing, playError } from '../utils/soundFX';
+import { getBingleReaction } from '../utils/bingleBrain';
 
 export default function SettingsStage() {
   const { state, toggleRealMute, recordRageClick, showToast, sendBingleMessage } = useGame();
@@ -48,7 +49,9 @@ export default function SettingsStage() {
               recordRageClick(1);
               playError();
               setChristmasOn(true);
-              showToast('Cannot disable Christmas. Santa has been notified.', 'warning');
+              const msg = getBingleReaction('settingsChristmas');
+              showToast(msg, 'warning');
+              sendBingleMessage(msg, 400);
             }}
             className="cursor-pointer rounded-lg bg-[#176B45] px-3 py-1.5 text-xs font-bold text-white"
           >
@@ -68,7 +71,7 @@ export default function SettingsStage() {
               playError();
               setBingleOn(true);
               showToast('Error: Bingle is the administrator.', 'danger');
-              sendBingleMessage('nice try. I am the admin.', 400);
+              sendBingleMessage(getBingleReaction('settingsAdmin'), 400);
             }}
             className="cursor-pointer rounded-lg bg-[#E23744] px-3 py-1.5 text-xs font-bold text-white"
           >
@@ -84,9 +87,11 @@ export default function SettingsStage() {
           <button
             type="button"
             onClick={() => {
+              recordRageClick(1);
               playDing();
               setRageMode((r) => !r);
               showToast(rageMode ? 'Rage Mode off (Bingle is still annoying).' : 'Rage Mode ON 🔥');
+              sendBingleMessage(getBingleReaction('settingsRage', { nextOn: !rageMode }), 400);
             }}
             className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold ${
               rageMode ? 'bg-[#E23744] text-white' : 'bg-neutral-200 text-neutral-800'

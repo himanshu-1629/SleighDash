@@ -15,6 +15,7 @@ import { useGame } from '../context/GameContext';
 import CartDrawer from '../components/CartDrawer';
 import ChristmasLights from '../components/ChristmasLights';
 import { playDing, playError } from '../utils/soundFX';
+import { getBingleReaction } from '../utils/bingleBrain';
 
 export default function Storefront() {
   const {
@@ -361,8 +362,9 @@ export default function Storefront() {
                             next.add(product.id);
                             return next;
                           });
-                          showToast(`Oops! ${product.name} just finished! lol hehe 😂`, 'warning');
-                          sendBingleMessage('just finished 1 sec ago lol hehe 😂', 400);
+                          const roast = getBingleReaction('justFinished', { name: product.name });
+                          showToast(`${product.name}: ${roast}`, 'warning');
+                          sendBingleMessage(roast, 400);
                           return;
                         }
                         addToCartWithSabotage(product, activeVariant);

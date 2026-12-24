@@ -18,6 +18,7 @@ import {
 import { useGame } from '../context/GameContext';
 import FakeCallOverlay from '../components/FakeCallOverlay';
 import { playDing, playError, playVineBoom } from '../utils/soundFX';
+import { getBingleReaction } from '../utils/bingleBrain';
 
 const PARTICIPANTS = [
   { name: 'Grinch_69', avatar: '👹', bio: 'Collects stolen Christmas cheer. 142 wins.', sus: false },
@@ -160,8 +161,8 @@ export default function AuctionStage() {
     playDing();
     bidSpamRef.current += 1;
 
-    if (bidSpamRef.current === 5) {
-      sendBingleMessage('bro is spamming bids on his own ₹0 greeting 😭', 400);
+    if (bidSpamRef.current >= 4 && bidSpamRef.current % 3 === 1) {
+      sendBingleMessage(getBingleReaction('auctionSpam', { count: bidSpamRef.current }), 400);
     }
 
     const nextAmount = auction.currentBid + increment;
@@ -187,11 +188,12 @@ export default function AuctionStage() {
       playError();
       discoverSecret('negative_bid', 'Negative Bid Exploit');
       showToast('Nice try! Bingle fined you ₹50 for attempting math crime.', 'danger');
-      sendBingleMessage('bro tried to bid negative rupees 💀', 400);
+      sendBingleMessage(getBingleReaction('auctionNeg'), 400);
     } else if (val === 0) {
       playError();
       discoverSecret('zero_bid', '₹0 Bid Loophole');
       showToast('₹0 bid rejected: "This is a premium hostage situation."', 'warning');
+      sendBingleMessage(getBingleReaction('auctionZero'), 400);
     } else {
       placeBid(val);
     }
@@ -292,7 +294,7 @@ export default function AuctionStage() {
                 patch: { convenienceFees: auction.convenienceFees + 200 },
               });
               showToast('ALL IN rejected: Overdraft fee +₹200 added!', 'danger');
-              sendBingleMessage('bro tried to go ALL IN with ₹0 in his account 💀', 400);
+              sendBingleMessage(getBingleReaction('auctionAllIn'), 400);
             }}
             className="cursor-pointer rounded-xl bg-purple-600 px-3 py-3 text-xs font-black text-white hover:bg-purple-500"
           >
@@ -373,7 +375,7 @@ export default function AuctionStage() {
                 amount: auction.currentBid + 20,
               });
               setTimeLeft((t) => t + 4);
-              sendBingleMessage('LMAOOO bro almost gave his Christmas to Grinch_69 💀', 400);
+              sendBingleMessage(getBingleReaction('auctionGrinch'), 400);
             }}
             className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-red-600/80 px-3 py-2 text-[11px] font-bold text-white hover:bg-red-600"
           >
@@ -632,7 +634,7 @@ export default function AuctionStage() {
                     if (!hostMsg.trim()) return;
                     setHostMsg('');
                     setActiveModal(null);
-                    sendBingleMessage('noted and ignored. keep bidding.', 450);
+                    sendBingleMessage(getBingleReaction('auctionHostReply'), 450);
                   }}
                   className="space-y-3"
                 >
@@ -683,12 +685,12 @@ export default function AuctionStage() {
           <FakeCallOverlay
             onAccept={() => {
               setShowFakeCall(false);
-              sendBingleMessage('good talk. back to the auction.', 400);
+              sendBingleMessage(getBingleReaction('auctionCallAccept'), 400);
             }}
             onDecline={() => {
               setShowFakeCall(false);
               setTimeLeft((t) => t + 5);
-              sendBingleMessage('oh so we declining the CEO now?? +5s.', 400);
+              sendBingleMessage(getBingleReaction('auctionCallDecline'), 400);
             }}
             onIgnore={() => {
               setShowFakeCall(false);
@@ -696,7 +698,7 @@ export default function AuctionStage() {
                 type: 'UPDATE_AUCTION',
                 patch: { convenienceFees: auction.convenienceFees + 30 },
               });
-              sendBingleMessage('ignored my call = +₹30 disrespect fee.', 400);
+              sendBingleMessage(getBingleReaction('auctionCallIgnore'), 400);
             }}
           />
         )}

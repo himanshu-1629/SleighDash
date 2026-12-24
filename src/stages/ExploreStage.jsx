@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Compass, Eye, FileSearch, Sparkles } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { playDing, playError, playHeartbeat } from '../utils/soundFX';
+import { getBingleReaction } from '../utils/bingleBrain';
 
 export default function ExploreStage() {
   const {
@@ -37,12 +38,12 @@ export default function ExploreStage() {
     setSelectedLoc(locId);
     dispatch({ type: 'VISIT_LOCATION', id: locId });
 
-    if (state.visitedLocations.length === 3) {
-      sendBingleMessage('bro why are you investigating my workplace 😭', 450);
+    if (state.visitedLocations.length >= 2 && locId !== 'private_storage') {
+      sendBingleMessage(getBingleReaction('exploreWorkplace'), 450);
     }
     if (locId === 'private_storage') {
       dispatch({ type: 'UNLOCK_INVENTORY' });
-      sendBingleMessage('WAIT DO NOT OPEN MY PRIVATE STORAGE!!', 400);
+      sendBingleMessage(getBingleReaction('privateStorage'), 400);
     }
   };
 
