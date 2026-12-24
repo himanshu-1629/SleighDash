@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+.festive-bg {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(212, 175, 55, 0.22), transparent 34%),
+    radial-gradient(circle at 88% 12%, rgba(23, 107, 69, 0.26), transparent 36%),
+    radial-gradient(circle at 50% 0%, rgba(139, 24, 36, 0.88), rgba(114, 21, 32, 0.65) 26%, rgba(250, 242, 232, 0.96) 58%, #f8f1e7 100%);
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(18px, 22vh, 0) rotate(90deg);
+  }
+  50% {
+    transform: translate3d(-14px, 50vh, 0) rotate(180deg);
+  }
+  75% {
+    transform: translate3d(16px, 78vh, 0) rotate(270deg);
+  }
+  100% {
+    transform: translate3d(-10px, 112vh, 0) rotate(360deg);
+  }
+}
+
+@keyframes bulbPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.48;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.72);
+  }
+}
+
+.snowflake {
+  position: fixed;
+  top: -10vh;
+  pointer-events: none;
+  user-select: none;
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.christmas-bulb {
+  animation-name: bulbPulse;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.twinkle-star {
+  animation-name: starTwinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes gallopFront {
+  0%, 100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes gallopBack {
+  0%, 100% {
+    transform: rotate(20deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes sleighPitch {
+  0%, 100% {
+    transform: rotate(-2.5deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(2.8deg) translateY(-6px);
+  }
+}
+
+.santa-3d-wrap {
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.santa-sleigh-pitch {
+  animation: sleighPitch 1.9s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.reindeer-leg-front {
+  transform-origin: 6px 9px;
+  animation: gallopFront 0.52s ease-in-out infinite;
+}
+
+.reindeer-leg-back {
+  transform-origin: -8px 10px;
+  animation: gallopBack 0.52s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake,
+  .christmas-bulb,
+  .twinkle-star,
+  .santa-sleigh-pitch,
+  .reindeer-leg-front,
+  .reindeer-leg-back {
+    animation: none !important;
+  }
+  .santa-sleigh-layer {
+    display: none !important;
+  }
+}
